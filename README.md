@@ -16,12 +16,12 @@ flowchart LR
       API --> P[Drain3<br/>template miner]
       P --> A[event-count window<br/>aggregator, default N=100]
       A --> H[River HalfSpaceTrees<br/>anomaly score]
-      H --> M[/"metrics"]
+      H --> M["/metrics"]
       H --> B[in-memory<br/>anomaly ring buffer]
     end
     M -->|scrape 5s| VM[(VictoriaMetrics)]
     VM --> G[Grafana dashboard]
-    B --> API2[/"anomalies"]
+    B --> API2["/anomalies"]
 ```
 
 ## Quickstart
