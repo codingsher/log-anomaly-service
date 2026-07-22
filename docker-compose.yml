@@ -1,0 +1,45 @@
+services:
+  app:
+    build: .
+    container_name: log-anomaly-app
+    ports:
+      - "8000:8000"
+    volumes:
+      - app-data:/app/data
+    restart: unless-stopped
+
+  victoriametrics:
+    image: victoriametrics/victoria-metrics:v1.101.0
+    container_name: log-anomaly-vm
+    ports:
+      - "8428:8428"
+    volumes:
+      - ./victoriametrics/prometheus.yml:/etc/vm/prometheus.yml:ro
+      - vm-data:/victoria-metrics-data
+    command:
+      - -promscrape.config=/etc/vm/prometheus.yml
+      - -retentionPeriod=7d
+      - -storageDataPath=/victoria-metrics-data
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:11.2.0
+    container_name: log-anomaly-grafana
+    ports:
+      - "3000:3000"
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_USERS_DEFAULT_THEME: dark
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - grafana-data:/var/lib/grafana
+    depends_on:
+      - victoriametrics
+    restart: unless-stopped
+
+volumes:
+  app-data:
+  vm-data:
+  grafana-data:
